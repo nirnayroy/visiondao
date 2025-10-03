@@ -28,16 +28,14 @@ import {
   type TransactionSigner,
   type WritableAccount,
   type WritableSignerAccount,
-} from 'gill';
-import { VISIONDAO_PROGRAM_ADDRESS } from '../programs';
-import { getAccountMetaFactory, type ResolvedAccount } from '../shared';
+} from 'gill'
+import { VISIONDAO_PROGRAM_ADDRESS } from '../programs'
+import { getAccountMetaFactory, type ResolvedAccount } from '../shared'
 
-export const CLOSE_DISCRIMINATOR = new Uint8Array([
-  98, 165, 201, 177, 108, 65, 206, 96,
-]);
+export const CLOSE_DISCRIMINATOR = new Uint8Array([98, 165, 201, 177, 108, 65, 206, 96])
 
 export function getCloseDiscriminatorBytes() {
-  return fixEncoderSize(getBytesEncoder(), 8).encode(CLOSE_DISCRIMINATOR);
+  return fixEncoderSize(getBytesEncoder(), 8).encode(CLOSE_DISCRIMINATOR)
 }
 
 export type CloseInstruction<
@@ -50,50 +48,36 @@ export type CloseInstruction<
   InstructionWithAccounts<
     [
       TAccountPayer extends string
-        ? WritableSignerAccount<TAccountPayer> &
-            AccountSignerMeta<TAccountPayer>
+        ? WritableSignerAccount<TAccountPayer> & AccountSignerMeta<TAccountPayer>
         : TAccountPayer,
-      TAccountVisiondao extends string
-        ? WritableAccount<TAccountVisiondao>
-        : TAccountVisiondao,
+      TAccountVisiondao extends string ? WritableAccount<TAccountVisiondao> : TAccountVisiondao,
       ...TRemainingAccounts,
     ]
-  >;
+  >
 
-export type CloseInstructionData = { discriminator: ReadonlyUint8Array };
+export type CloseInstructionData = { discriminator: ReadonlyUint8Array }
 
-export type CloseInstructionDataArgs = {};
+export type CloseInstructionDataArgs = {}
 
 export function getCloseInstructionDataEncoder(): FixedSizeEncoder<CloseInstructionDataArgs> {
-  return transformEncoder(
-    getStructEncoder([['discriminator', fixEncoderSize(getBytesEncoder(), 8)]]),
-    (value) => ({ ...value, discriminator: CLOSE_DISCRIMINATOR })
-  );
+  return transformEncoder(getStructEncoder([['discriminator', fixEncoderSize(getBytesEncoder(), 8)]]), (value) => ({
+    ...value,
+    discriminator: CLOSE_DISCRIMINATOR,
+  }))
 }
 
 export function getCloseInstructionDataDecoder(): FixedSizeDecoder<CloseInstructionData> {
-  return getStructDecoder([
-    ['discriminator', fixDecoderSize(getBytesDecoder(), 8)],
-  ]);
+  return getStructDecoder([['discriminator', fixDecoderSize(getBytesDecoder(), 8)]])
 }
 
-export function getCloseInstructionDataCodec(): FixedSizeCodec<
-  CloseInstructionDataArgs,
-  CloseInstructionData
-> {
-  return combineCodec(
-    getCloseInstructionDataEncoder(),
-    getCloseInstructionDataDecoder()
-  );
+export function getCloseInstructionDataCodec(): FixedSizeCodec<CloseInstructionDataArgs, CloseInstructionData> {
+  return combineCodec(getCloseInstructionDataEncoder(), getCloseInstructionDataDecoder())
 }
 
-export type CloseInput<
-  TAccountPayer extends string = string,
-  TAccountVisiondao extends string = string,
-> = {
-  payer: TransactionSigner<TAccountPayer>;
-  visiondao: Address<TAccountVisiondao>;
-};
+export type CloseInput<TAccountPayer extends string = string, TAccountVisiondao extends string = string> = {
+  payer: TransactionSigner<TAccountPayer>
+  visiondao: Address<TAccountVisiondao>
+}
 
 export function getCloseInstruction<
   TAccountPayer extends string,
@@ -101,65 +85,54 @@ export function getCloseInstruction<
   TProgramAddress extends Address = typeof VISIONDAO_PROGRAM_ADDRESS,
 >(
   input: CloseInput<TAccountPayer, TAccountVisiondao>,
-  config?: { programAddress?: TProgramAddress }
+  config?: { programAddress?: TProgramAddress },
 ): CloseInstruction<TProgramAddress, TAccountPayer, TAccountVisiondao> {
   // Program address.
-  const programAddress = config?.programAddress ?? VISIONDAO_PROGRAM_ADDRESS;
+  const programAddress = config?.programAddress ?? VISIONDAO_PROGRAM_ADDRESS
 
   // Original accounts.
   const originalAccounts = {
     payer: { value: input.payer ?? null, isWritable: true },
     visiondao: { value: input.visiondao ?? null, isWritable: true },
-  };
-  const accounts = originalAccounts as Record<
-    keyof typeof originalAccounts,
-    ResolvedAccount
-  >;
+  }
+  const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedAccount>
 
-  const getAccountMeta = getAccountMetaFactory(programAddress, 'programId');
+  const getAccountMeta = getAccountMetaFactory(programAddress, 'programId')
   return Object.freeze({
-    accounts: [
-      getAccountMeta(accounts.payer),
-      getAccountMeta(accounts.visiondao),
-    ],
+    accounts: [getAccountMeta(accounts.payer), getAccountMeta(accounts.visiondao)],
     data: getCloseInstructionDataEncoder().encode({}),
     programAddress,
-  } as CloseInstruction<TProgramAddress, TAccountPayer, TAccountVisiondao>);
+  } as CloseInstruction<TProgramAddress, TAccountPayer, TAccountVisiondao>)
 }
 
 export type ParsedCloseInstruction<
   TProgram extends string = typeof VISIONDAO_PROGRAM_ADDRESS,
   TAccountMetas extends readonly AccountMeta[] = readonly AccountMeta[],
 > = {
-  programAddress: Address<TProgram>;
+  programAddress: Address<TProgram>
   accounts: {
-    payer: TAccountMetas[0];
-    visiondao: TAccountMetas[1];
-  };
-  data: CloseInstructionData;
-};
+    payer: TAccountMetas[0]
+    visiondao: TAccountMetas[1]
+  }
+  data: CloseInstructionData
+}
 
-export function parseCloseInstruction<
-  TProgram extends string,
-  TAccountMetas extends readonly AccountMeta[],
->(
-  instruction: Instruction<TProgram> &
-    InstructionWithAccounts<TAccountMetas> &
-    InstructionWithData<ReadonlyUint8Array>
+export function parseCloseInstruction<TProgram extends string, TAccountMetas extends readonly AccountMeta[]>(
+  instruction: Instruction<TProgram> & InstructionWithAccounts<TAccountMetas> & InstructionWithData<ReadonlyUint8Array>,
 ): ParsedCloseInstruction<TProgram, TAccountMetas> {
   if (instruction.accounts.length < 2) {
     // TODO: Coded error.
-    throw new Error('Not enough accounts');
+    throw new Error('Not enough accounts')
   }
-  let accountIndex = 0;
+  let accountIndex = 0
   const getNextAccount = () => {
-    const accountMeta = (instruction.accounts as TAccountMetas)[accountIndex]!;
-    accountIndex += 1;
-    return accountMeta;
-  };
+    const accountMeta = (instruction.accounts as TAccountMetas)[accountIndex]!
+    accountIndex += 1
+    return accountMeta
+  }
   return {
     programAddress: instruction.programAddress,
     accounts: { payer: getNextAccount(), visiondao: getNextAccount() },
     data: getCloseInstructionDataDecoder().decode(instruction.data),
-  };
+  }
 }

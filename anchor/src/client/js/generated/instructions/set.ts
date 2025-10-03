@@ -27,16 +27,14 @@ import {
   type InstructionWithData,
   type ReadonlyUint8Array,
   type WritableAccount,
-} from 'gill';
-import { VISIONDAO_PROGRAM_ADDRESS } from '../programs';
-import { getAccountMetaFactory, type ResolvedAccount } from '../shared';
+} from 'gill'
+import { VISIONDAO_PROGRAM_ADDRESS } from '../programs'
+import { getAccountMetaFactory, type ResolvedAccount } from '../shared'
 
-export const SET_DISCRIMINATOR = new Uint8Array([
-  198, 51, 53, 241, 116, 29, 126, 194,
-]);
+export const SET_DISCRIMINATOR = new Uint8Array([198, 51, 53, 241, 116, 29, 126, 194])
 
 export function getSetDiscriminatorBytes() {
-  return fixEncoderSize(getBytesEncoder(), 8).encode(SET_DISCRIMINATOR);
+  return fixEncoderSize(getBytesEncoder(), 8).encode(SET_DISCRIMINATOR)
 }
 
 export type SetInstruction<
@@ -46,20 +44,15 @@ export type SetInstruction<
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
   InstructionWithAccounts<
-    [
-      TAccountVisiondao extends string
-        ? WritableAccount<TAccountVisiondao>
-        : TAccountVisiondao,
-      ...TRemainingAccounts,
-    ]
-  >;
+    [TAccountVisiondao extends string ? WritableAccount<TAccountVisiondao> : TAccountVisiondao, ...TRemainingAccounts]
+  >
 
 export type SetInstructionData = {
-  discriminator: ReadonlyUint8Array;
-  value: number;
-};
+  discriminator: ReadonlyUint8Array
+  value: number
+}
 
-export type SetInstructionDataArgs = { value: number };
+export type SetInstructionDataArgs = { value: number }
 
 export function getSetInstructionDataEncoder(): FixedSizeEncoder<SetInstructionDataArgs> {
   return transformEncoder(
@@ -67,94 +60,80 @@ export function getSetInstructionDataEncoder(): FixedSizeEncoder<SetInstructionD
       ['discriminator', fixEncoderSize(getBytesEncoder(), 8)],
       ['value', getU8Encoder()],
     ]),
-    (value) => ({ ...value, discriminator: SET_DISCRIMINATOR })
-  );
+    (value) => ({ ...value, discriminator: SET_DISCRIMINATOR }),
+  )
 }
 
 export function getSetInstructionDataDecoder(): FixedSizeDecoder<SetInstructionData> {
   return getStructDecoder([
     ['discriminator', fixDecoderSize(getBytesDecoder(), 8)],
     ['value', getU8Decoder()],
-  ]);
+  ])
 }
 
-export function getSetInstructionDataCodec(): FixedSizeCodec<
-  SetInstructionDataArgs,
-  SetInstructionData
-> {
-  return combineCodec(
-    getSetInstructionDataEncoder(),
-    getSetInstructionDataDecoder()
-  );
+export function getSetInstructionDataCodec(): FixedSizeCodec<SetInstructionDataArgs, SetInstructionData> {
+  return combineCodec(getSetInstructionDataEncoder(), getSetInstructionDataDecoder())
 }
 
 export type SetInput<TAccountVisiondao extends string = string> = {
-  visiondao: Address<TAccountVisiondao>;
-  value: SetInstructionDataArgs['value'];
-};
+  visiondao: Address<TAccountVisiondao>
+  value: SetInstructionDataArgs['value']
+}
 
 export function getSetInstruction<
   TAccountVisiondao extends string,
   TProgramAddress extends Address = typeof VISIONDAO_PROGRAM_ADDRESS,
 >(
   input: SetInput<TAccountVisiondao>,
-  config?: { programAddress?: TProgramAddress }
+  config?: { programAddress?: TProgramAddress },
 ): SetInstruction<TProgramAddress, TAccountVisiondao> {
   // Program address.
-  const programAddress = config?.programAddress ?? VISIONDAO_PROGRAM_ADDRESS;
+  const programAddress = config?.programAddress ?? VISIONDAO_PROGRAM_ADDRESS
 
   // Original accounts.
   const originalAccounts = {
     visiondao: { value: input.visiondao ?? null, isWritable: true },
-  };
-  const accounts = originalAccounts as Record<
-    keyof typeof originalAccounts,
-    ResolvedAccount
-  >;
+  }
+  const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedAccount>
 
   // Original args.
-  const args = { ...input };
+  const args = { ...input }
 
-  const getAccountMeta = getAccountMetaFactory(programAddress, 'programId');
+  const getAccountMeta = getAccountMetaFactory(programAddress, 'programId')
   return Object.freeze({
     accounts: [getAccountMeta(accounts.visiondao)],
     data: getSetInstructionDataEncoder().encode(args as SetInstructionDataArgs),
     programAddress,
-  } as SetInstruction<TProgramAddress, TAccountVisiondao>);
+  } as SetInstruction<TProgramAddress, TAccountVisiondao>)
 }
 
 export type ParsedSetInstruction<
   TProgram extends string = typeof VISIONDAO_PROGRAM_ADDRESS,
   TAccountMetas extends readonly AccountMeta[] = readonly AccountMeta[],
 > = {
-  programAddress: Address<TProgram>;
+  programAddress: Address<TProgram>
   accounts: {
-    visiondao: TAccountMetas[0];
-  };
-  data: SetInstructionData;
-};
+    visiondao: TAccountMetas[0]
+  }
+  data: SetInstructionData
+}
 
-export function parseSetInstruction<
-  TProgram extends string,
-  TAccountMetas extends readonly AccountMeta[],
->(
-  instruction: Instruction<TProgram> &
-    InstructionWithAccounts<TAccountMetas> &
-    InstructionWithData<ReadonlyUint8Array>
+export function parseSetInstruction<TProgram extends string, TAccountMetas extends readonly AccountMeta[]>(
+  instruction: Instruction<TProgram> & InstructionWithAccounts<TAccountMetas> & InstructionWithData<ReadonlyUint8Array>,
 ): ParsedSetInstruction<TProgram, TAccountMetas> {
   if (instruction.accounts.length < 1) {
     // TODO: Coded error.
-    throw new Error('Not enough accounts');
+    throw new Error('Not enough accounts')
   }
-  let accountIndex = 0;
+  let accountIndex = 0
   const getNextAccount = () => {
-    const accountMeta = (instruction.accounts as TAccountMetas)[accountIndex]!;
-    accountIndex += 1;
-    return accountMeta;
-  };
+    const accountMeta = (instruction.accounts as TAccountMetas)[accountIndex]!
+    accountIndex += 1
+    return accountMeta
+  }
   return {
     programAddress: instruction.programAddress,
     accounts: { visiondao: getNextAccount() },
     data: getSetInstructionDataDecoder().decode(instruction.data),
-  };
+  }
 }

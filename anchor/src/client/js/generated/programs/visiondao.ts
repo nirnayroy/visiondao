@@ -6,46 +6,34 @@
  * @see https://github.com/codama-idl/codama
  */
 
-import {
-  containsBytes,
-  fixEncoderSize,
-  getBytesEncoder,
-  type Address,
-  type ReadonlyUint8Array,
-} from 'gill';
+import { containsBytes, fixEncoderSize, getBytesEncoder, type Address, type ReadonlyUint8Array } from 'gill'
 import {
   type ParsedCloseInstruction,
   type ParsedDecrementInstruction,
   type ParsedIncrementInstruction,
   type ParsedInitializeInstruction,
   type ParsedSetInstruction,
-} from '../instructions';
+} from '../instructions'
 
 export const VISIONDAO_PROGRAM_ADDRESS =
-  'EPffP3BjcFrWskTGi8oZQZWdUdSeGmcULcK3QYg6LbBa' as Address<'EPffP3BjcFrWskTGi8oZQZWdUdSeGmcULcK3QYg6LbBa'>;
+  'EPffP3BjcFrWskTGi8oZQZWdUdSeGmcULcK3QYg6LbBa' as Address<'EPffP3BjcFrWskTGi8oZQZWdUdSeGmcULcK3QYg6LbBa'>
 
 export enum VisiondaoAccount {
   Visiondao,
 }
 
-export function identifyVisiondaoAccount(
-  account: { data: ReadonlyUint8Array } | ReadonlyUint8Array
-): VisiondaoAccount {
-  const data = 'data' in account ? account.data : account;
+export function identifyVisiondaoAccount(account: { data: ReadonlyUint8Array } | ReadonlyUint8Array): VisiondaoAccount {
+  const data = 'data' in account ? account.data : account
   if (
     containsBytes(
       data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([142, 173, 209, 197, 136, 193, 68, 179])
-      ),
-      0
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([142, 173, 209, 197, 136, 193, 68, 179])),
+      0,
     )
   ) {
-    return VisiondaoAccount.Visiondao;
+    return VisiondaoAccount.Visiondao
   }
-  throw new Error(
-    'The provided account could not be identified as a visiondao account.'
-  );
+  throw new Error('The provided account could not be identified as a visiondao account.')
 }
 
 export enum VisiondaoInstruction {
@@ -57,84 +45,70 @@ export enum VisiondaoInstruction {
 }
 
 export function identifyVisiondaoInstruction(
-  instruction: { data: ReadonlyUint8Array } | ReadonlyUint8Array
+  instruction: { data: ReadonlyUint8Array } | ReadonlyUint8Array,
 ): VisiondaoInstruction {
-  const data = 'data' in instruction ? instruction.data : instruction;
+  const data = 'data' in instruction ? instruction.data : instruction
   if (
     containsBytes(
       data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([98, 165, 201, 177, 108, 65, 206, 96])
-      ),
-      0
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([98, 165, 201, 177, 108, 65, 206, 96])),
+      0,
     )
   ) {
-    return VisiondaoInstruction.Close;
+    return VisiondaoInstruction.Close
   }
   if (
     containsBytes(
       data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([106, 227, 168, 59, 248, 27, 150, 101])
-      ),
-      0
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([106, 227, 168, 59, 248, 27, 150, 101])),
+      0,
     )
   ) {
-    return VisiondaoInstruction.Decrement;
+    return VisiondaoInstruction.Decrement
   }
   if (
     containsBytes(
       data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([11, 18, 104, 9, 104, 174, 59, 33])
-      ),
-      0
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([11, 18, 104, 9, 104, 174, 59, 33])),
+      0,
     )
   ) {
-    return VisiondaoInstruction.Increment;
+    return VisiondaoInstruction.Increment
   }
   if (
     containsBytes(
       data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([175, 175, 109, 31, 13, 152, 155, 237])
-      ),
-      0
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([175, 175, 109, 31, 13, 152, 155, 237])),
+      0,
     )
   ) {
-    return VisiondaoInstruction.Initialize;
+    return VisiondaoInstruction.Initialize
   }
   if (
     containsBytes(
       data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([198, 51, 53, 241, 116, 29, 126, 194])
-      ),
-      0
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([198, 51, 53, 241, 116, 29, 126, 194])),
+      0,
     )
   ) {
-    return VisiondaoInstruction.Set;
+    return VisiondaoInstruction.Set
   }
-  throw new Error(
-    'The provided instruction could not be identified as a visiondao instruction.'
-  );
+  throw new Error('The provided instruction could not be identified as a visiondao instruction.')
 }
 
-export type ParsedVisiondaoInstruction<
-  TProgram extends string = 'EPffP3BjcFrWskTGi8oZQZWdUdSeGmcULcK3QYg6LbBa',
-> =
+export type ParsedVisiondaoInstruction<TProgram extends string = 'EPffP3BjcFrWskTGi8oZQZWdUdSeGmcULcK3QYg6LbBa'> =
   | ({
-      instructionType: VisiondaoInstruction.Close;
+      instructionType: VisiondaoInstruction.Close
     } & ParsedCloseInstruction<TProgram>)
   | ({
-      instructionType: VisiondaoInstruction.Decrement;
+      instructionType: VisiondaoInstruction.Decrement
     } & ParsedDecrementInstruction<TProgram>)
   | ({
-      instructionType: VisiondaoInstruction.Increment;
+      instructionType: VisiondaoInstruction.Increment
     } & ParsedIncrementInstruction<TProgram>)
   | ({
-      instructionType: VisiondaoInstruction.Initialize;
+      instructionType: VisiondaoInstruction.Initialize
     } & ParsedInitializeInstruction<TProgram>)
   | ({
-      instructionType: VisiondaoInstruction.Set;
-    } & ParsedSetInstruction<TProgram>);
+      instructionType: VisiondaoInstruction.Set
+    } & ParsedSetInstruction<TProgram>)

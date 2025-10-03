@@ -1,4 +1,4 @@
-import { describe, it } from "mocha";
+import { describe, it } from "node:test";
 import { BN, Program } from "@coral-xyz/anchor";
 import { BankrunProvider } from "anchor-bankrun";
 import { TOKEN_PROGRAM_ID } from "@solana/spl-token";
@@ -16,27 +16,32 @@ import { BankrunContextWrapper } from "../bankrun-utils/bankrunConnection";
 
 describe("Lending Smart Contract Tests", async () => {
   let signer: Keypair;
+  let usdcBankAccount: PublicKey;
+  let solBankAccount: PublicKey;
+
+  let solTokenAccount: PublicKey;
   let provider: BankrunProvider;
   let program: Program<LendingProtocol>;
   let banksClient: BanksClient;
+  let context: ProgramTestContext;
+  let bankrunContextWrapper: BankrunContextWrapper;
 
-  before(async () => {
-    const pyth = new PublicKey("7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE");
-    const devnetConnection = new Connection("https://api.devnet.solana.com");
-    const accountInfo = await devnetConnection.getAccountInfo(pyth);
+  const pyth = new PublicKey("7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE");
 
-    const context = await startAnchor(
-      "",
-      [{ name: "lending", programId: new PublicKey(IDL.address) }],
-      [{ address: pyth, info: accountInfo }]
-    );
+  const devnetConnection = new Connection("https://api.devnet.solana.com");
+  const accountInfo = await devnetConnection.getAccountInfo(pyth);
 
-    provider = new BankrunProvider(context);
-    program = new Program<LendingProtocol>(IDL as LendingProtocol, provider);
-    banksClient = context.banksClient;
-    signer = provider.wallet.payer;
-  });
-
+  context = await startAnchor(
+    "",
+    [{ name: "visiondao", programId: new PublicKey(IDL.address) }],
+    [
+      {
+        address: pyth,
+        info: accountInfo,
+      },
+    ]
+  );
+  provider = new BankrunProvider(context);
 
   bankrunContextWrapper = new BankrunContextWrapper(context);
 
@@ -65,6 +70,11 @@ describe("Lending Smart Contract Tests", async () => {
 
   console.log("Pyth Account Info:", accountInfo);
 
+  program = new Program<LendingProtocol>(IDL as LendingProtocol, provider);
+
+  banksClient = context.banksClient;
+
+  signer = provider.wallet.payer;
 
   const mintUSDC = await createMint(
     // @ts-ignore

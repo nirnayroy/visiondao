@@ -28,70 +28,57 @@ import {
   type ReadonlyUint8Array,
   type TransactionSigner,
   type WritableSignerAccount,
-} from 'gill';
-import { VISIONDAO_PROGRAM_ADDRESS } from '../programs';
-import { getAccountMetaFactory, type ResolvedAccount } from '../shared';
+} from 'gill'
+import { VISIONDAO_PROGRAM_ADDRESS } from '../programs'
+import { getAccountMetaFactory, type ResolvedAccount } from '../shared'
 
-export const INITIALIZE_DISCRIMINATOR = new Uint8Array([
-  175, 175, 109, 31, 13, 152, 155, 237,
-]);
+export const INITIALIZE_DISCRIMINATOR = new Uint8Array([175, 175, 109, 31, 13, 152, 155, 237])
 
 export function getInitializeDiscriminatorBytes() {
-  return fixEncoderSize(getBytesEncoder(), 8).encode(INITIALIZE_DISCRIMINATOR);
+  return fixEncoderSize(getBytesEncoder(), 8).encode(INITIALIZE_DISCRIMINATOR)
 }
 
 export type InitializeInstruction<
   TProgram extends string = typeof VISIONDAO_PROGRAM_ADDRESS,
   TAccountPayer extends string | AccountMeta<string> = string,
   TAccountVisiondao extends string | AccountMeta<string> = string,
-  TAccountSystemProgram extends
-    | string
-    | AccountMeta<string> = '11111111111111111111111111111111',
+  TAccountSystemProgram extends string | AccountMeta<string> = '11111111111111111111111111111111',
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
   InstructionWithAccounts<
     [
       TAccountPayer extends string
-        ? WritableSignerAccount<TAccountPayer> &
-            AccountSignerMeta<TAccountPayer>
+        ? WritableSignerAccount<TAccountPayer> & AccountSignerMeta<TAccountPayer>
         : TAccountPayer,
       TAccountVisiondao extends string
-        ? WritableSignerAccount<TAccountVisiondao> &
-            AccountSignerMeta<TAccountVisiondao>
+        ? WritableSignerAccount<TAccountVisiondao> & AccountSignerMeta<TAccountVisiondao>
         : TAccountVisiondao,
-      TAccountSystemProgram extends string
-        ? ReadonlyAccount<TAccountSystemProgram>
-        : TAccountSystemProgram,
+      TAccountSystemProgram extends string ? ReadonlyAccount<TAccountSystemProgram> : TAccountSystemProgram,
       ...TRemainingAccounts,
     ]
-  >;
+  >
 
-export type InitializeInstructionData = { discriminator: ReadonlyUint8Array };
+export type InitializeInstructionData = { discriminator: ReadonlyUint8Array }
 
-export type InitializeInstructionDataArgs = {};
+export type InitializeInstructionDataArgs = {}
 
 export function getInitializeInstructionDataEncoder(): FixedSizeEncoder<InitializeInstructionDataArgs> {
-  return transformEncoder(
-    getStructEncoder([['discriminator', fixEncoderSize(getBytesEncoder(), 8)]]),
-    (value) => ({ ...value, discriminator: INITIALIZE_DISCRIMINATOR })
-  );
+  return transformEncoder(getStructEncoder([['discriminator', fixEncoderSize(getBytesEncoder(), 8)]]), (value) => ({
+    ...value,
+    discriminator: INITIALIZE_DISCRIMINATOR,
+  }))
 }
 
 export function getInitializeInstructionDataDecoder(): FixedSizeDecoder<InitializeInstructionData> {
-  return getStructDecoder([
-    ['discriminator', fixDecoderSize(getBytesDecoder(), 8)],
-  ]);
+  return getStructDecoder([['discriminator', fixDecoderSize(getBytesDecoder(), 8)]])
 }
 
 export function getInitializeInstructionDataCodec(): FixedSizeCodec<
   InitializeInstructionDataArgs,
   InitializeInstructionData
 > {
-  return combineCodec(
-    getInitializeInstructionDataEncoder(),
-    getInitializeInstructionDataDecoder()
-  );
+  return combineCodec(getInitializeInstructionDataEncoder(), getInitializeInstructionDataDecoder())
 }
 
 export type InitializeInput<
@@ -99,10 +86,10 @@ export type InitializeInput<
   TAccountVisiondao extends string = string,
   TAccountSystemProgram extends string = string,
 > = {
-  payer: TransactionSigner<TAccountPayer>;
-  visiondao: TransactionSigner<TAccountVisiondao>;
-  systemProgram?: Address<TAccountSystemProgram>;
-};
+  payer: TransactionSigner<TAccountPayer>
+  visiondao: TransactionSigner<TAccountVisiondao>
+  systemProgram?: Address<TAccountSystemProgram>
+}
 
 export function getInitializeInstruction<
   TAccountPayer extends string,
@@ -110,39 +97,26 @@ export function getInitializeInstruction<
   TAccountSystemProgram extends string,
   TProgramAddress extends Address = typeof VISIONDAO_PROGRAM_ADDRESS,
 >(
-  input: InitializeInput<
-    TAccountPayer,
-    TAccountVisiondao,
-    TAccountSystemProgram
-  >,
-  config?: { programAddress?: TProgramAddress }
-): InitializeInstruction<
-  TProgramAddress,
-  TAccountPayer,
-  TAccountVisiondao,
-  TAccountSystemProgram
-> {
+  input: InitializeInput<TAccountPayer, TAccountVisiondao, TAccountSystemProgram>,
+  config?: { programAddress?: TProgramAddress },
+): InitializeInstruction<TProgramAddress, TAccountPayer, TAccountVisiondao, TAccountSystemProgram> {
   // Program address.
-  const programAddress = config?.programAddress ?? VISIONDAO_PROGRAM_ADDRESS;
+  const programAddress = config?.programAddress ?? VISIONDAO_PROGRAM_ADDRESS
 
   // Original accounts.
   const originalAccounts = {
     payer: { value: input.payer ?? null, isWritable: true },
     visiondao: { value: input.visiondao ?? null, isWritable: true },
     systemProgram: { value: input.systemProgram ?? null, isWritable: false },
-  };
-  const accounts = originalAccounts as Record<
-    keyof typeof originalAccounts,
-    ResolvedAccount
-  >;
+  }
+  const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedAccount>
 
   // Resolve default values.
   if (!accounts.systemProgram.value) {
-    accounts.systemProgram.value =
-      '11111111111111111111111111111111' as Address<'11111111111111111111111111111111'>;
+    accounts.systemProgram.value = '11111111111111111111111111111111' as Address<'11111111111111111111111111111111'>
   }
 
-  const getAccountMeta = getAccountMetaFactory(programAddress, 'programId');
+  const getAccountMeta = getAccountMetaFactory(programAddress, 'programId')
   return Object.freeze({
     accounts: [
       getAccountMeta(accounts.payer),
@@ -151,45 +125,35 @@ export function getInitializeInstruction<
     ],
     data: getInitializeInstructionDataEncoder().encode({}),
     programAddress,
-  } as InitializeInstruction<
-    TProgramAddress,
-    TAccountPayer,
-    TAccountVisiondao,
-    TAccountSystemProgram
-  >);
+  } as InitializeInstruction<TProgramAddress, TAccountPayer, TAccountVisiondao, TAccountSystemProgram>)
 }
 
 export type ParsedInitializeInstruction<
   TProgram extends string = typeof VISIONDAO_PROGRAM_ADDRESS,
   TAccountMetas extends readonly AccountMeta[] = readonly AccountMeta[],
 > = {
-  programAddress: Address<TProgram>;
+  programAddress: Address<TProgram>
   accounts: {
-    payer: TAccountMetas[0];
-    visiondao: TAccountMetas[1];
-    systemProgram: TAccountMetas[2];
-  };
-  data: InitializeInstructionData;
-};
+    payer: TAccountMetas[0]
+    visiondao: TAccountMetas[1]
+    systemProgram: TAccountMetas[2]
+  }
+  data: InitializeInstructionData
+}
 
-export function parseInitializeInstruction<
-  TProgram extends string,
-  TAccountMetas extends readonly AccountMeta[],
->(
-  instruction: Instruction<TProgram> &
-    InstructionWithAccounts<TAccountMetas> &
-    InstructionWithData<ReadonlyUint8Array>
+export function parseInitializeInstruction<TProgram extends string, TAccountMetas extends readonly AccountMeta[]>(
+  instruction: Instruction<TProgram> & InstructionWithAccounts<TAccountMetas> & InstructionWithData<ReadonlyUint8Array>,
 ): ParsedInitializeInstruction<TProgram, TAccountMetas> {
   if (instruction.accounts.length < 3) {
     // TODO: Coded error.
-    throw new Error('Not enough accounts');
+    throw new Error('Not enough accounts')
   }
-  let accountIndex = 0;
+  let accountIndex = 0
   const getNextAccount = () => {
-    const accountMeta = (instruction.accounts as TAccountMetas)[accountIndex]!;
-    accountIndex += 1;
-    return accountMeta;
-  };
+    const accountMeta = (instruction.accounts as TAccountMetas)[accountIndex]!
+    accountIndex += 1
+    return accountMeta
+  }
   return {
     programAddress: instruction.programAddress,
     accounts: {
@@ -198,5 +162,5 @@ export function parseInitializeInstruction<
       systemProgram: getNextAccount(),
     },
     data: getInitializeInstructionDataDecoder().decode(instruction.data),
-  };
+  }
 }

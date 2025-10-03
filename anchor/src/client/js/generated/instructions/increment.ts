@@ -25,16 +25,14 @@ import {
   type InstructionWithData,
   type ReadonlyUint8Array,
   type WritableAccount,
-} from 'gill';
-import { VISIONDAO_PROGRAM_ADDRESS } from '../programs';
-import { getAccountMetaFactory, type ResolvedAccount } from '../shared';
+} from 'gill'
+import { VISIONDAO_PROGRAM_ADDRESS } from '../programs'
+import { getAccountMetaFactory, type ResolvedAccount } from '../shared'
 
-export const INCREMENT_DISCRIMINATOR = new Uint8Array([
-  11, 18, 104, 9, 104, 174, 59, 33,
-]);
+export const INCREMENT_DISCRIMINATOR = new Uint8Array([11, 18, 104, 9, 104, 174, 59, 33])
 
 export function getIncrementDiscriminatorBytes() {
-  return fixEncoderSize(getBytesEncoder(), 8).encode(INCREMENT_DISCRIMINATOR);
+  return fixEncoderSize(getBytesEncoder(), 8).encode(INCREMENT_DISCRIMINATOR)
 }
 
 export type IncrementInstruction<
@@ -44,104 +42,86 @@ export type IncrementInstruction<
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
   InstructionWithAccounts<
-    [
-      TAccountVisiondao extends string
-        ? WritableAccount<TAccountVisiondao>
-        : TAccountVisiondao,
-      ...TRemainingAccounts,
-    ]
-  >;
+    [TAccountVisiondao extends string ? WritableAccount<TAccountVisiondao> : TAccountVisiondao, ...TRemainingAccounts]
+  >
 
-export type IncrementInstructionData = { discriminator: ReadonlyUint8Array };
+export type IncrementInstructionData = { discriminator: ReadonlyUint8Array }
 
-export type IncrementInstructionDataArgs = {};
+export type IncrementInstructionDataArgs = {}
 
 export function getIncrementInstructionDataEncoder(): FixedSizeEncoder<IncrementInstructionDataArgs> {
-  return transformEncoder(
-    getStructEncoder([['discriminator', fixEncoderSize(getBytesEncoder(), 8)]]),
-    (value) => ({ ...value, discriminator: INCREMENT_DISCRIMINATOR })
-  );
+  return transformEncoder(getStructEncoder([['discriminator', fixEncoderSize(getBytesEncoder(), 8)]]), (value) => ({
+    ...value,
+    discriminator: INCREMENT_DISCRIMINATOR,
+  }))
 }
 
 export function getIncrementInstructionDataDecoder(): FixedSizeDecoder<IncrementInstructionData> {
-  return getStructDecoder([
-    ['discriminator', fixDecoderSize(getBytesDecoder(), 8)],
-  ]);
+  return getStructDecoder([['discriminator', fixDecoderSize(getBytesDecoder(), 8)]])
 }
 
 export function getIncrementInstructionDataCodec(): FixedSizeCodec<
   IncrementInstructionDataArgs,
   IncrementInstructionData
 > {
-  return combineCodec(
-    getIncrementInstructionDataEncoder(),
-    getIncrementInstructionDataDecoder()
-  );
+  return combineCodec(getIncrementInstructionDataEncoder(), getIncrementInstructionDataDecoder())
 }
 
 export type IncrementInput<TAccountVisiondao extends string = string> = {
-  visiondao: Address<TAccountVisiondao>;
-};
+  visiondao: Address<TAccountVisiondao>
+}
 
 export function getIncrementInstruction<
   TAccountVisiondao extends string,
   TProgramAddress extends Address = typeof VISIONDAO_PROGRAM_ADDRESS,
 >(
   input: IncrementInput<TAccountVisiondao>,
-  config?: { programAddress?: TProgramAddress }
+  config?: { programAddress?: TProgramAddress },
 ): IncrementInstruction<TProgramAddress, TAccountVisiondao> {
   // Program address.
-  const programAddress = config?.programAddress ?? VISIONDAO_PROGRAM_ADDRESS;
+  const programAddress = config?.programAddress ?? VISIONDAO_PROGRAM_ADDRESS
 
   // Original accounts.
   const originalAccounts = {
     visiondao: { value: input.visiondao ?? null, isWritable: true },
-  };
-  const accounts = originalAccounts as Record<
-    keyof typeof originalAccounts,
-    ResolvedAccount
-  >;
+  }
+  const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedAccount>
 
-  const getAccountMeta = getAccountMetaFactory(programAddress, 'programId');
+  const getAccountMeta = getAccountMetaFactory(programAddress, 'programId')
   return Object.freeze({
     accounts: [getAccountMeta(accounts.visiondao)],
     data: getIncrementInstructionDataEncoder().encode({}),
     programAddress,
-  } as IncrementInstruction<TProgramAddress, TAccountVisiondao>);
+  } as IncrementInstruction<TProgramAddress, TAccountVisiondao>)
 }
 
 export type ParsedIncrementInstruction<
   TProgram extends string = typeof VISIONDAO_PROGRAM_ADDRESS,
   TAccountMetas extends readonly AccountMeta[] = readonly AccountMeta[],
 > = {
-  programAddress: Address<TProgram>;
+  programAddress: Address<TProgram>
   accounts: {
-    visiondao: TAccountMetas[0];
-  };
-  data: IncrementInstructionData;
-};
+    visiondao: TAccountMetas[0]
+  }
+  data: IncrementInstructionData
+}
 
-export function parseIncrementInstruction<
-  TProgram extends string,
-  TAccountMetas extends readonly AccountMeta[],
->(
-  instruction: Instruction<TProgram> &
-    InstructionWithAccounts<TAccountMetas> &
-    InstructionWithData<ReadonlyUint8Array>
+export function parseIncrementInstruction<TProgram extends string, TAccountMetas extends readonly AccountMeta[]>(
+  instruction: Instruction<TProgram> & InstructionWithAccounts<TAccountMetas> & InstructionWithData<ReadonlyUint8Array>,
 ): ParsedIncrementInstruction<TProgram, TAccountMetas> {
   if (instruction.accounts.length < 1) {
     // TODO: Coded error.
-    throw new Error('Not enough accounts');
+    throw new Error('Not enough accounts')
   }
-  let accountIndex = 0;
+  let accountIndex = 0
   const getNextAccount = () => {
-    const accountMeta = (instruction.accounts as TAccountMetas)[accountIndex]!;
-    accountIndex += 1;
-    return accountMeta;
-  };
+    const accountMeta = (instruction.accounts as TAccountMetas)[accountIndex]!
+    accountIndex += 1
+    return accountMeta
+  }
   return {
     programAddress: instruction.programAddress,
     accounts: { visiondao: getNextAccount() },
     data: getIncrementInstructionDataDecoder().decode(instruction.data),
-  };
+  }
 }

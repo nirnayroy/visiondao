@@ -33,19 +33,17 @@ import {
   type MaybeAccount,
   type MaybeEncodedAccount,
   type ReadonlyUint8Array,
-} from 'gill';
+} from 'gill'
 
-export const VISIONDAO_DISCRIMINATOR = new Uint8Array([
-  142, 173, 209, 197, 136, 193, 68, 179,
-]);
+export const VISIONDAO_DISCRIMINATOR = new Uint8Array([142, 173, 209, 197, 136, 193, 68, 179])
 
 export function getVisiondaoDiscriminatorBytes() {
-  return fixEncoderSize(getBytesEncoder(), 8).encode(VISIONDAO_DISCRIMINATOR);
+  return fixEncoderSize(getBytesEncoder(), 8).encode(VISIONDAO_DISCRIMINATOR)
 }
 
-export type Visiondao = { discriminator: ReadonlyUint8Array; count: number };
+export type Visiondao = { discriminator: ReadonlyUint8Array; count: number }
 
-export type VisiondaoArgs = { count: number };
+export type VisiondaoArgs = { count: number }
 
 export function getVisiondaoEncoder(): FixedSizeEncoder<VisiondaoArgs> {
   return transformEncoder(
@@ -53,74 +51,71 @@ export function getVisiondaoEncoder(): FixedSizeEncoder<VisiondaoArgs> {
       ['discriminator', fixEncoderSize(getBytesEncoder(), 8)],
       ['count', getU8Encoder()],
     ]),
-    (value) => ({ ...value, discriminator: VISIONDAO_DISCRIMINATOR })
-  );
+    (value) => ({ ...value, discriminator: VISIONDAO_DISCRIMINATOR }),
+  )
 }
 
 export function getVisiondaoDecoder(): FixedSizeDecoder<Visiondao> {
   return getStructDecoder([
     ['discriminator', fixDecoderSize(getBytesDecoder(), 8)],
     ['count', getU8Decoder()],
-  ]);
+  ])
 }
 
 export function getVisiondaoCodec(): FixedSizeCodec<VisiondaoArgs, Visiondao> {
-  return combineCodec(getVisiondaoEncoder(), getVisiondaoDecoder());
+  return combineCodec(getVisiondaoEncoder(), getVisiondaoDecoder())
 }
 
 export function decodeVisiondao<TAddress extends string = string>(
-  encodedAccount: EncodedAccount<TAddress>
-): Account<Visiondao, TAddress>;
+  encodedAccount: EncodedAccount<TAddress>,
+): Account<Visiondao, TAddress>
 export function decodeVisiondao<TAddress extends string = string>(
-  encodedAccount: MaybeEncodedAccount<TAddress>
-): MaybeAccount<Visiondao, TAddress>;
+  encodedAccount: MaybeEncodedAccount<TAddress>,
+): MaybeAccount<Visiondao, TAddress>
 export function decodeVisiondao<TAddress extends string = string>(
-  encodedAccount: EncodedAccount<TAddress> | MaybeEncodedAccount<TAddress>
+  encodedAccount: EncodedAccount<TAddress> | MaybeEncodedAccount<TAddress>,
 ): Account<Visiondao, TAddress> | MaybeAccount<Visiondao, TAddress> {
-  return decodeAccount(
-    encodedAccount as MaybeEncodedAccount<TAddress>,
-    getVisiondaoDecoder()
-  );
+  return decodeAccount(encodedAccount as MaybeEncodedAccount<TAddress>, getVisiondaoDecoder())
 }
 
 export async function fetchVisiondao<TAddress extends string = string>(
   rpc: Parameters<typeof fetchEncodedAccount>[0],
   address: Address<TAddress>,
-  config?: FetchAccountConfig
+  config?: FetchAccountConfig,
 ): Promise<Account<Visiondao, TAddress>> {
-  const maybeAccount = await fetchMaybeVisiondao(rpc, address, config);
-  assertAccountExists(maybeAccount);
-  return maybeAccount;
+  const maybeAccount = await fetchMaybeVisiondao(rpc, address, config)
+  assertAccountExists(maybeAccount)
+  return maybeAccount
 }
 
 export async function fetchMaybeVisiondao<TAddress extends string = string>(
   rpc: Parameters<typeof fetchEncodedAccount>[0],
   address: Address<TAddress>,
-  config?: FetchAccountConfig
+  config?: FetchAccountConfig,
 ): Promise<MaybeAccount<Visiondao, TAddress>> {
-  const maybeAccount = await fetchEncodedAccount(rpc, address, config);
-  return decodeVisiondao(maybeAccount);
+  const maybeAccount = await fetchEncodedAccount(rpc, address, config)
+  return decodeVisiondao(maybeAccount)
 }
 
 export async function fetchAllVisiondao(
   rpc: Parameters<typeof fetchEncodedAccounts>[0],
   addresses: Array<Address>,
-  config?: FetchAccountsConfig
+  config?: FetchAccountsConfig,
 ): Promise<Account<Visiondao>[]> {
-  const maybeAccounts = await fetchAllMaybeVisiondao(rpc, addresses, config);
-  assertAccountsExist(maybeAccounts);
-  return maybeAccounts;
+  const maybeAccounts = await fetchAllMaybeVisiondao(rpc, addresses, config)
+  assertAccountsExist(maybeAccounts)
+  return maybeAccounts
 }
 
 export async function fetchAllMaybeVisiondao(
   rpc: Parameters<typeof fetchEncodedAccounts>[0],
   addresses: Array<Address>,
-  config?: FetchAccountsConfig
+  config?: FetchAccountsConfig,
 ): Promise<MaybeAccount<Visiondao>[]> {
-  const maybeAccounts = await fetchEncodedAccounts(rpc, addresses, config);
-  return maybeAccounts.map((maybeAccount) => decodeVisiondao(maybeAccount));
+  const maybeAccounts = await fetchEncodedAccounts(rpc, addresses, config)
+  return maybeAccounts.map((maybeAccount) => decodeVisiondao(maybeAccount))
 }
 
 export function getVisiondaoSize(): number {
-  return 9;
+  return 9
 }

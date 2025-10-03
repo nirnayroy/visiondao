@@ -61,14 +61,14 @@ pub fn process_borrow(ctx: Context<Borrow>, amount: u64) -> Result<()> {
 
     let total_collateral: u64;
 
-    match ctx.accounts.mint.to_account_info().key() {
+    match ctx.accounts.mint.key() {
         key if key == user.usdc_address => {
             // Parse SOL feed ID
             let sol_feed_id = get_feed_id_from_hex(SOL_USD_FEED_ID)
     .map_err(|_| error!(ErrorCode::InvalidFeedId))?;
 
-            let price_update_account = &mut ctx.accounts.price_update;
-            let sol_price = price_update_account.get_price_no_older_than(
+
+            let sol_price = price_update.get_price_no_older_than(
                 &Clock::get()?,
                 MAXIMUM_AGE,
                 &sol_feed_id,
@@ -87,8 +87,7 @@ pub fn process_borrow(ctx: Context<Borrow>, amount: u64) -> Result<()> {
             let usdc_feed_id = get_feed_id_from_hex(USDC_USD_FEED_ID)
                 .map_err(|_| error!(ErrorCode::InvalidFeedId))?;
     
-            let price_update_account = &mut ctx.accounts.price_update;
-            let usdc_price = price_update_account.get_price_no_older_than(
+            let usdc_price = price_update.get_price_no_older_than(
                 &Clock::get()?,
                 MAXIMUM_AGE,
                 &usdc_feed_id,

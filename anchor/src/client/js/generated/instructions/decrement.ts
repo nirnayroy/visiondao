@@ -25,16 +25,14 @@ import {
   type InstructionWithData,
   type ReadonlyUint8Array,
   type WritableAccount,
-} from 'gill';
-import { VISIONDAO_PROGRAM_ADDRESS } from '../programs';
-import { getAccountMetaFactory, type ResolvedAccount } from '../shared';
+} from 'gill'
+import { VISIONDAO_PROGRAM_ADDRESS } from '../programs'
+import { getAccountMetaFactory, type ResolvedAccount } from '../shared'
 
-export const DECREMENT_DISCRIMINATOR = new Uint8Array([
-  106, 227, 168, 59, 248, 27, 150, 101,
-]);
+export const DECREMENT_DISCRIMINATOR = new Uint8Array([106, 227, 168, 59, 248, 27, 150, 101])
 
 export function getDecrementDiscriminatorBytes() {
-  return fixEncoderSize(getBytesEncoder(), 8).encode(DECREMENT_DISCRIMINATOR);
+  return fixEncoderSize(getBytesEncoder(), 8).encode(DECREMENT_DISCRIMINATOR)
 }
 
 export type DecrementInstruction<
@@ -44,104 +42,86 @@ export type DecrementInstruction<
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
   InstructionWithAccounts<
-    [
-      TAccountVisiondao extends string
-        ? WritableAccount<TAccountVisiondao>
-        : TAccountVisiondao,
-      ...TRemainingAccounts,
-    ]
-  >;
+    [TAccountVisiondao extends string ? WritableAccount<TAccountVisiondao> : TAccountVisiondao, ...TRemainingAccounts]
+  >
 
-export type DecrementInstructionData = { discriminator: ReadonlyUint8Array };
+export type DecrementInstructionData = { discriminator: ReadonlyUint8Array }
 
-export type DecrementInstructionDataArgs = {};
+export type DecrementInstructionDataArgs = {}
 
 export function getDecrementInstructionDataEncoder(): FixedSizeEncoder<DecrementInstructionDataArgs> {
-  return transformEncoder(
-    getStructEncoder([['discriminator', fixEncoderSize(getBytesEncoder(), 8)]]),
-    (value) => ({ ...value, discriminator: DECREMENT_DISCRIMINATOR })
-  );
+  return transformEncoder(getStructEncoder([['discriminator', fixEncoderSize(getBytesEncoder(), 8)]]), (value) => ({
+    ...value,
+    discriminator: DECREMENT_DISCRIMINATOR,
+  }))
 }
 
 export function getDecrementInstructionDataDecoder(): FixedSizeDecoder<DecrementInstructionData> {
-  return getStructDecoder([
-    ['discriminator', fixDecoderSize(getBytesDecoder(), 8)],
-  ]);
+  return getStructDecoder([['discriminator', fixDecoderSize(getBytesDecoder(), 8)]])
 }
 
 export function getDecrementInstructionDataCodec(): FixedSizeCodec<
   DecrementInstructionDataArgs,
   DecrementInstructionData
 > {
-  return combineCodec(
-    getDecrementInstructionDataEncoder(),
-    getDecrementInstructionDataDecoder()
-  );
+  return combineCodec(getDecrementInstructionDataEncoder(), getDecrementInstructionDataDecoder())
 }
 
 export type DecrementInput<TAccountVisiondao extends string = string> = {
-  visiondao: Address<TAccountVisiondao>;
-};
+  visiondao: Address<TAccountVisiondao>
+}
 
 export function getDecrementInstruction<
   TAccountVisiondao extends string,
   TProgramAddress extends Address = typeof VISIONDAO_PROGRAM_ADDRESS,
 >(
   input: DecrementInput<TAccountVisiondao>,
-  config?: { programAddress?: TProgramAddress }
+  config?: { programAddress?: TProgramAddress },
 ): DecrementInstruction<TProgramAddress, TAccountVisiondao> {
   // Program address.
-  const programAddress = config?.programAddress ?? VISIONDAO_PROGRAM_ADDRESS;
+  const programAddress = config?.programAddress ?? VISIONDAO_PROGRAM_ADDRESS
 
   // Original accounts.
   const originalAccounts = {
     visiondao: { value: input.visiondao ?? null, isWritable: true },
-  };
-  const accounts = originalAccounts as Record<
-    keyof typeof originalAccounts,
-    ResolvedAccount
-  >;
+  }
+  const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedAccount>
 
-  const getAccountMeta = getAccountMetaFactory(programAddress, 'programId');
+  const getAccountMeta = getAccountMetaFactory(programAddress, 'programId')
   return Object.freeze({
     accounts: [getAccountMeta(accounts.visiondao)],
     data: getDecrementInstructionDataEncoder().encode({}),
     programAddress,
-  } as DecrementInstruction<TProgramAddress, TAccountVisiondao>);
+  } as DecrementInstruction<TProgramAddress, TAccountVisiondao>)
 }
 
 export type ParsedDecrementInstruction<
   TProgram extends string = typeof VISIONDAO_PROGRAM_ADDRESS,
   TAccountMetas extends readonly AccountMeta[] = readonly AccountMeta[],
 > = {
-  programAddress: Address<TProgram>;
+  programAddress: Address<TProgram>
   accounts: {
-    visiondao: TAccountMetas[0];
-  };
-  data: DecrementInstructionData;
-};
+    visiondao: TAccountMetas[0]
+  }
+  data: DecrementInstructionData
+}
 
-export function parseDecrementInstruction<
-  TProgram extends string,
-  TAccountMetas extends readonly AccountMeta[],
->(
-  instruction: Instruction<TProgram> &
-    InstructionWithAccounts<TAccountMetas> &
-    InstructionWithData<ReadonlyUint8Array>
+export function parseDecrementInstruction<TProgram extends string, TAccountMetas extends readonly AccountMeta[]>(
+  instruction: Instruction<TProgram> & InstructionWithAccounts<TAccountMetas> & InstructionWithData<ReadonlyUint8Array>,
 ): ParsedDecrementInstruction<TProgram, TAccountMetas> {
   if (instruction.accounts.length < 1) {
     // TODO: Coded error.
-    throw new Error('Not enough accounts');
+    throw new Error('Not enough accounts')
   }
-  let accountIndex = 0;
+  let accountIndex = 0
   const getNextAccount = () => {
-    const accountMeta = (instruction.accounts as TAccountMetas)[accountIndex]!;
-    accountIndex += 1;
-    return accountMeta;
-  };
+    const accountMeta = (instruction.accounts as TAccountMetas)[accountIndex]!
+    accountIndex += 1
+    return accountMeta
+  }
   return {
     programAddress: instruction.programAddress,
     accounts: { visiondao: getNextAccount() },
     data: getDecrementInstructionDataDecoder().decode(instruction.data),
-  };
+  }
 }
