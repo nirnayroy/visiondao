@@ -1,70 +1,44 @@
-#![allow(clippy::result_large_err)]
-
 use anchor_lang::prelude::*;
+use instructions::*;
 
-declare_id!("Count3AcZucFDPSFBAeHkQ6AvttieKUkyJ8HiQGhQwe");
+mod state;
+mod instructions;
+mod error;
+mod constants;
+
+declare_id!("CdZeD33fXsAHfZYS8jdxg4qHgXYJwBQ1Bv6GJyETtLST");
 
 #[program]
-pub mod visiondao {
+pub mod lending_protocol {
+
     use super::*;
 
-    pub fn close(_ctx: Context<CloseVisiondao>) -> Result<()> {
-        Ok(())
+    pub fn init_bank(ctx: Context<InitBank>, liquidation_threshold: u64, max_ltv: u64) -> Result<()> {
+        process_init_bank(ctx, liquidation_threshold, max_ltv)
     }
 
-    pub fn decrement(ctx: Context<Update>) -> Result<()> {
-        ctx.accounts.visiondao.count = ctx.accounts.visiondao.count.checked_sub(1).unwrap();
-        Ok(())
+    pub fn init_user(ctx: Context<InitUser>, usdc_address: Pubkey) -> Result<()> {
+        process_init_user(ctx, usdc_address)
     }
 
-    pub fn increment(ctx: Context<Update>) -> Result<()> {
-        ctx.accounts.visiondao.count = ctx.accounts.visiondao.count.checked_add(1).unwrap();
-        Ok(())
+    pub fn deposit (ctx: Context<Deposit>, amount: u64) -> Result<()> {
+        process_deposit(ctx, amount)
     }
 
-    pub fn initialize(_ctx: Context<InitializeVisiondao>) -> Result<()> {
-        Ok(())
+    pub fn withdraw (ctx: Context<Withdraw>, amount: u64) -> Result<()> {
+        process_withdraw(ctx, amount)
     }
 
-    pub fn set(ctx: Context<Update>, value: u8) -> Result<()> {
-        ctx.accounts.visiondao.count = value.clone();
-        Ok(())
+    pub fn borrow(ctx: Context<Borrow>, amount: u64) -> Result<()> {
+        process_borrow(ctx, amount)
+    }
+
+    pub fn repay(ctx: Context<Repay>, amount: u64) -> Result<()> {
+        process_repay(ctx, amount)
+    }
+
+    pub fn liquidate(ctx: Context<Liquidate>) -> Result<()> {
+        process_liquidate(ctx)
     }
 }
 
-#[derive(Accounts)]
-pub struct InitializeVisiondao<'info> {
-    #[account(mut)]
-    pub payer: Signer<'info>,
-
-    #[account(
-  init,
-  space = 8 + Visiondao::INIT_SPACE,
-  payer = payer
-    )]
-    pub visiondao: Account<'info, Visiondao>,
-    pub system_program: Program<'info, System>,
-}
-#[derive(Accounts)]
-pub struct CloseVisiondao<'info> {
-    #[account(mut)]
-    pub payer: Signer<'info>,
-
-    #[account(
-  mut,
-  close = payer, // close account and return lamports to payer
-    )]
-    pub visiondao: Account<'info, Visiondao>,
-}
-
-#[derive(Accounts)]
-pub struct Update<'info> {
-    #[account(mut)]
-    pub visiondao: Account<'info, Visiondao>,
-}
-
-#[account]
-#[derive(InitSpace)]
-pub struct Visiondao {
-    count: u8,
-}
